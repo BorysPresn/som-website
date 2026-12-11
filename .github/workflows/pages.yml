@@ -41,7 +41,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /som-website/
-          VITE_GA_ID: ${{ vars.VITE_GA_ID }}
+          VITE_GA_ID: G-DKMT3KRQT2
 
       - name: Build promo demo
         run: npm run build:promo

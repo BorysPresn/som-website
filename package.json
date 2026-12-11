@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "build:promo": "tsc -b && vite build --mode promo",
     "lint": "eslint .",
+    "test:analytics": "node --test tests/main-analytics.test.mjs tests/promo-analytics.test.mjs",
     "test:promo": "node --test tests/promo-analytics.test.mjs",
     "preview": "vite preview",
     "preview:promo": "vite preview --mode promo"

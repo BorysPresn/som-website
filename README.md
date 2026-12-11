@@ -30,7 +30,7 @@ Future work should be treated as post-launch iteration: copy updates, SEO tuning
 - TypeScript
 - Vite
 - SCSS modules
-- ReactGA / GA4
+- Google tag / GA4
 - ESLint
 - GitHub Actions
 - GitHub Pages preview
@@ -52,11 +52,11 @@ VITE_GA_ID=G-XXXXXXXXXX
 
 `VITE_API_URL` is used by the contact form.
 
-`VITE_GA_ID` is used by Google Analytics. Analytics is initialized only in production builds and only when this variable exists.
+`VITE_GA_ID` is used by the main site's Google tag. It is initialized only in production builds, after analytics consent, and never by the promo entry point. The current main-site destination is `G-DKMT3KRQT2`, replacing `G-GRDW60PF2B`; historical data stays in the old GA4 property.
 
 For GitHub Actions:
 
-- `VITE_GA_ID` is stored as a repository variable: `Settings -> Secrets and variables -> Actions -> Variables`.
+- The public main-site `VITE_GA_ID` is configured explicitly in `deploy.yml` and the main preview build in `pages.yml`. The old repository variable is no longer used by those builds. Local production builds should set the same ID in their build environment.
 - FTP credentials are stored as repository secrets.
 
 Required secrets for production FTP deployment:
@@ -254,11 +254,13 @@ Expected backend response:
 
 ## Analytics
 
-Google Analytics 4 is initialized through `react-ga4` in:
+The main site's Google tag is initialized in:
 
 ```text
 src/app/analytics.ts
 ```
+
+After consent, it loads the supplied Google snippet (`gtm.js?id=G-DKMT3KRQT2`) and queues `gtag('js', new Date())`. Existing event helpers send their event names and parameters through `gtag` with `send_to` set to the configured main-site ID. No second loader, deprecated `config` command, or manual `page_view` is added; page-view collection is handled by the Google tag configuration. Promo retains its separate GTM and Clarity setup. Advertising destinations and conversion configuration still need verification in the owner's Google accounts.
 
 Tracked events include:
 
