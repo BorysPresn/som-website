@@ -1,7 +1,11 @@
-import ReactGA from "react-ga4";
-
-const gaId = import.meta.env.VITE_GA_ID;
+const gaId = import.meta.env.VITE_GA_ID?.trim();
 let isAnalyticsEnabled = false;
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
 export type CtaLabel = "umow_termin" | "umow_wizyte" | "kontakt";
 export type CtaLocation =
@@ -49,22 +53,43 @@ export type SectionSlug =
   | "faq"
   | "contact";
 
-type AnalyticsEventParams = Record<string, string | number | boolean | undefined>;
+type AnalyticsEventParams = Record<
+  string,
+  string | number | boolean | undefined
+>;
 
 export const initAnalytics = () => {
   if (isAnalyticsEnabled) {
     return;
   }
 
-  if (!import.meta.env.PROD || !gaId) {
+  if (
+    import.meta.env.MODE === "promo" ||
+    !import.meta.env.PROD ||
+    !gaId ||
+    !/^G-[A-Z0-9]+$/.test(gaId)
+  ) {
     return;
   }
 
-  ReactGA.initialize(gaId);
-  ReactGA.send({
-    hitType: "pageview",
-    page: window.location.pathname + window.location.search,
+  window.dataLayer ??= [];
+  window.gtag ??= function () {
+    // Google's command queue expects Arguments, unlike ordinary event objects.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
+  };
+  window.gtag("consent", "default", {
+    analytics_storage: "granted",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
   });
+  window.gtag("js", new Date());
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${gaId}`;
+  document.head.append(script);
   isAnalyticsEnabled = true;
 };
 
@@ -76,7 +101,7 @@ const trackAnalyticsEvent = (
     return;
   }
 
-  ReactGA.event(eventName, params);
+  window.gtag?.("event", eventName, { ...params, send_to: gaId });
 };
 
 export const trackCtaClick = (params: {

@@ -31,8 +31,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Test promo analytics
-        run: npm run test:promo
+      - name: Test analytics
+        run: npm run test:analytics
 
       - name: Build promo
         run: npm run build:promo
